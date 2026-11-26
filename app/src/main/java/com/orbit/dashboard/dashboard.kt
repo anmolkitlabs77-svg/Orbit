@@ -76,12 +76,12 @@ val items = listOf(
         hasNews = false,
         route = "events",
     ),
-    bottomBarItems(
-        title = "Weather",
-        selectedIcon = R.drawable.weather,
-        hasNews = false,
-        route = "weather"
-    ),
+//    bottomBarItems(
+//        title = "Weather",
+//        selectedIcon = R.drawable.weather,
+//        hasNews = false,
+//        route = "weather"
+//    ),
     bottomBarItems(
         title = "Profile",
         selectedIcon = R.drawable.profile,
@@ -144,7 +144,7 @@ fun Home(navController: NavHostController) {
                     composable(Cons.APOD) { Apod(navController) }
                     composable(Cons.NEOS) { Neos(navController) }
                     composable(Cons.EVENTS) { Events(navController) }
-                    composable(Cons.WEATHER) { Weather(navController) }
+//                    composable(Cons.WEATHER) { Weather(navController) }
                     composable(Cons.PROFILE) { Profile(navController) }
                 }
             }
@@ -170,7 +170,7 @@ fun Home(navController: NavHostController) {
                 composable(Cons.APOD) { Apod(navController) }
                 composable(Cons.NEOS) { Neos(navController) }
                 composable(Cons.EVENTS) { Events(navController) }
-                composable(Cons.WEATHER) { Weather(navController) }
+//                composable(Cons.WEATHER) { Weather(navController) }
                 composable(Cons.PROFILE) { Profile(navController) }
             }
         }
@@ -308,12 +308,12 @@ fun AppTopBar(route: String?){
             )
         }
 
-        "weather" -> {
-            topAppBar(
-                title = "Space Weather",
-                subtitle = "$date - CCMC DONKI feed"
-            )
-        }
+//        "weather" -> {
+//            topAppBar(
+//                title = "Space Weather",
+//                subtitle = "$date - CCMC DONKI feed"
+//            )
+//        }
 
         "profile" -> {
             topAppBar(

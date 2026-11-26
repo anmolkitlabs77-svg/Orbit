@@ -40,6 +40,17 @@ class RetrofitClient {
                 .client(getSpace())
                 .build()
         }
+        fun getApodRetrofit(): Retrofit {
+            val gson = GsonBuilder()
+                .setLenient()
+                .create()
+
+            return Retrofit.Builder()
+                .baseUrl(Cons.APOD_BASE_URL)
+                .addConverterFactory(GsonConverterFactory.create(gson))
+                .client(getSpace())
+                .build()
+        }
         fun getSpaceRetrofit2(): Retrofit {
             val gson = GsonBuilder()
                 .setLenient()

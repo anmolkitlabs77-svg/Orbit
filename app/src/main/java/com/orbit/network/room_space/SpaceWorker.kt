@@ -67,13 +67,13 @@ class SpaceWorker @AssistedInject constructor(
                         failures.add("Events")
                     }
             },
-            async {
-                runCatching { repository.weather() }
-                    .onFailure {
-                        Log.e("Worker", "weather failed", it)
-                        failures.add("Weather")
-                    }
-            }
+//            async {
+//                runCatching { repository.weather() }
+//                    .onFailure {
+//                        Log.e("Worker", "weather failed", it)
+//                        failures.add("Weather")
+//                    }
+//            }
         )
 
         if (failures.isNotEmpty()) {

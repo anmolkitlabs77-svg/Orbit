@@ -59,7 +59,6 @@ fun Apod(navController: NavHostController) {
     val selectedPicture = pictures.getOrNull(selectedIndex.value)
     val coroutineScope = rememberCoroutineScope()
     val scrollState = rememberScrollState()
-    val exp = "The explosion is over, but the consequences continue. About twelve thousand years ago, a relatively normal star in the constellation Vela suddenly exploded, creating a strange point of light briefly visible to humans living near the beginning of recorded history.  The outer layers of the star crashed into the interstellar medium, driving a shock wave that is still visible today.  The featured image, taken piecemeal over 60 hours from the Khomas Region of Namibia, captures some of that filamentary and gigantic shock in visible light, with details highlighted by hydrogen (red) and oxygen (blue) emissions. As gas flies away from the detonated star, it decays and reacts with the interstellar medium, producing light in many different colors and energy bands. Remaining at the center of the Vela Supernova Remnant is a pulsar, a star as dense as nuclear matter that spins around more than ten times in a single second.   Explore the Universe: Random APOD Generator"
 
 
     Box(
@@ -69,7 +68,13 @@ fun Apod(navController: NavHostController) {
 
     ) {
         StarsBackground()
-        Column(
+
+        if (pictures.isEmpty()) {
+            CircularProgressIndicator(
+                color = colorResource(R.color.app_blue),
+                modifier = Modifier.align(Alignment.Center)
+            )
+        } else Column(
             modifier = Modifier
                 .verticalScroll(scrollState,)
 
@@ -89,12 +94,24 @@ fun Apod(navController: NavHostController) {
             ) {
 
                 SubcomposeAsyncImage(
-                    model = selectedPicture?.imageUrl,
+                    model = ImageRequest.Builder(LocalContext.current)
+                        .data(selectedPicture?.imageUrl)
+                        .crossfade(true)
+                        .build(),
                     contentDescription = selectedPicture?.title,
                     modifier = Modifier
                         .fillMaxWidth()
+                        .fillMaxWidth()
                         .height(250.dp),
                     contentScale = ContentScale.Crop,
+                    loading = {
+                        Box(
+                            modifier = Modifier.fillMaxSize(),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            CircularProgressIndicator(color = colorResource(R.color.app_blue))
+                        }
+                    },
                     error = {
                         Box(
                             modifier = Modifier.fillMaxSize(),
@@ -133,12 +150,15 @@ fun Apod(navController: NavHostController) {
                     )
                 }
                 Text(
-                    text = selectedPicture?.title ?: "Saturn at Night",
+                    text = selectedPicture?.title.orEmpty(),
                     color = Color.White,
                     fontSize = 14.sp,
+                    fontWeight = FontWeight.Bold,
                     modifier = Modifier
-                        .padding(10.dp)
                         .align(Alignment.BottomStart)
+                        .fillMaxWidth()
+//                        .background(Color.Black.copy(alpha = 0.5f))
+                        .padding(10.dp)
                 )
             }
 
@@ -164,7 +184,7 @@ fun Apod(navController: NavHostController) {
             ) {
 
                 Text(
-                    text = selectedPicture?.explanation ?: exp,
+                    text = selectedPicture?.explanation.orEmpty(),
                     fontSize = 14.sp,
                     color = colorResource(R.color.text2_blue),
                     modifier = Modifier.padding(10.dp)
@@ -172,6 +192,8 @@ fun Apod(navController: NavHostController) {
                 )
             }
 
+            val copyright = selectedPicture?.copyright
+            if (!copyright.isNullOrBlank()) {
             CommonText(
                 "Copyright",
                 color = colorResource(R.color.text_blue),
@@ -191,11 +213,12 @@ fun Apod(navController: NavHostController) {
                     )
             ) {
                 Text(
-                    text = selectedPicture?.copyright ?: "José Mtanous",
+                    text = copyright,
                     fontSize = 14.sp,
                     color = colorResource(R.color.text2_blue),
                     modifier = Modifier.padding(10.dp)
                 )
+            }
             }
 
             if (selectedIndex.value >= 0) {

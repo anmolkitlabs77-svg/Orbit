@@ -1,6 +1,5 @@
 package com.orbit.network
 
-import androidx.room.Delete
 import com.orbit.dashboard.apod.model.picdayModel
 import com.orbit.dashboard.events.model.Events
 import com.orbit.dashboard.neos.model.neosModel
@@ -12,14 +11,12 @@ import com.orbit.prelogin.auth.login.model.LoginVerifyResponse
 import com.orbit.prelogin.auth.register.model.RegisterRequest
 import com.orbit.prelogin.auth.register.model.RegisterResponse
 import com.orbit.prelogin.auth.register.model.RegisterVerifyRequest
-
 import retrofit2.Response
 import retrofit2.http.*
-import java.util.Hashtable
 
 interface RetrofitApi {
 
-    @GET("planetary/apod")
+    @GET("apod-basic")
     suspend fun getPicByDay(
         @Query("api_key") api_key: String,
         @Query("start_date") start_date: String,

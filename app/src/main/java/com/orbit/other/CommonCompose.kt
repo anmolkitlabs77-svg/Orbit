@@ -197,6 +197,7 @@ fun BlurEffect(){
         }
     }
 }
+
 @Composable
 fun CommonText(
     name: String,
@@ -233,6 +234,7 @@ fun cyanVioletGradient(): Brush {
         )
     )
 }
+
 @Composable
 fun GradientColor(): Brush {
     return Brush.linearGradient(
@@ -242,6 +244,7 @@ fun GradientColor(): Brush {
         )
     )
 }
+
 @Composable
 fun GradientButton( text: String, onClick: () -> Unit, enabled: Boolean = true) {
     Box(

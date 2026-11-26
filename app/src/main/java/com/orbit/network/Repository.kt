@@ -10,7 +10,9 @@ import androidx.credentials.CredentialManager
 import androidx.credentials.GetCredentialRequest
 import androidx.credentials.GetPublicKeyCredentialOption
 import androidx.credentials.PublicKeyCredential
+import androidx.core.text.HtmlCompat
 import com.google.gson.Gson
+import com.orbit.dashboard.apod.model.picdayModel
 import com.orbit.dashboard.base.App
 import com.orbit.prelogin.auth.login.model.LoginStartRequest
 import com.orbit.prelogin.auth.login.model.LoginVerifyRequest
@@ -38,13 +40,14 @@ class Repository @Inject constructor(val spaceDao: ApodDao,
                                      val eventDao: EventDao,
                                      val weatherDao: WeatherDeo) {
     val apiSpace: RetrofitApi = RetrofitClient.getSpaceRetrofit().create(RetrofitApi::class.java)
+    val apodSpace: RetrofitApi = RetrofitClient.getApodRetrofit().create(RetrofitApi::class.java)
     val apiSpace2: RetrofitApi = RetrofitClient.getSpaceRetrofit2().create(RetrofitApi::class.java)
     val apiAuth: RetrofitApi = RetrofitClient.getAuth().create(RetrofitApi::class.java)
     val spaceToken = App.sharedPref.getString(Cons.SPACE_TOKEN, Cons.spaceToken)
     @RequiresExtension(extension = Build.VERSION_CODES.S, version = 7)
     suspend fun syncSpaceData(start_date: String, end_date: String) {
 
-        val response = apiSpace.getPicByDay(spaceToken, start_date, end_date)
+        val response = apodSpace.getPicByDay(spaceToken, start_date, end_date)
 
         if (!response.isSuccessful) {
             throw HttpException(response)
@@ -56,14 +59,43 @@ class Repository @Inject constructor(val spaceDao: ApodDao,
                 spaceDao.insert(
                     ApodEntity(
                         date = it.date,
-                        title = it.title,
-                        explanation = it.explanation,
-                        imageUrl = it.url,
-                        copyright = it.copyright
+                        title = htmlToText(it.title),
+                        explanation = cleanExplanation(it.explanation),
+                        imageUrl = resolveImageUrl(it),
+                        copyright = htmlToText(it.copyright ?: it.credit).ifBlank { null }
                     )
                 )
             }
         }
+    }
+
+    private val imgSrcRegex = Regex("""<img[^>]+src\s*=\s*["']([^"']+)["']""", RegexOption.IGNORE_CASE)
+
+    /** `url` is the article page in this feed, so pick a real image URL. */
+    private fun resolveImageUrl(item: picdayModel): String {
+        val hd = item.hdurl?.takeIf { it.isNotBlank() && !it.contains("cq5dam.thumbnail") }
+        val htmlImg = item.basicHtml?.let { imgSrcRegex.find(it)?.groupValues?.get(1) }
+        // hdurl is a resized still (also used for videos); fall back to the <IMG> in basic_html,
+        // then to whatever hdurl we have (even a thumbnail beats nothing).
+        return hd ?: htmlImg ?: item.hdurl ?: ""
+    }
+
+    /** Drops the "Explanation:" label and the trailing "Tomorrow's picture" teaser, then strips HTML. */
+    private fun cleanExplanation(html: String?): String {
+        if (html.isNullOrBlank()) return ""
+        val body = html
+            .replaceFirst(Regex("""^\s*<strong>\s*Explanation:\s*</strong>""", RegexOption.IGNORE_CASE), "")
+            .replace(Regex("""(<br\s*/?>\s*)*<strong>\s*Tomorrow's picture:.*$""", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL)), "")
+        return htmlToText(body)
+    }
+
+    private fun htmlToText(html: String?): String {
+        if (html.isNullOrBlank()) return ""
+        return HtmlCompat.fromHtml(html, HtmlCompat.FROM_HTML_MODE_LEGACY)
+            .toString()
+            .replace(' ', ' ')
+            .replace(Regex("[ \\t]+"), " ")
+            .trim()
     }
 
     fun getSpaceData() = spaceDao.getAllApods()
