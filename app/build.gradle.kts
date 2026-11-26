@@ -98,9 +98,9 @@ dependencies {
     implementation(libs.room.ktx)
     ksp(libs.room.compiler)
     implementation(libs.coil.compose)
-    implementation("androidx.compose.material3.adaptive:adaptive:1.0.0")
-    implementation("androidx.credentials:credentials:1.5.0")
-    implementation("androidx.credentials:credentials-play-services-auth:1.5.0")
-    implementation("androidx.compose.runtime:runtime-livedata")
+    implementation(libs.androidx.compose.adaptive)
+    implementation(libs.androidx.credentials)
+    implementation(libs.androidx.credentials.play.services.auth)
+    implementation(libs.androidx.compose.runtime.livedata)
 
 }
