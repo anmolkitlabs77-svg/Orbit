@@ -122,6 +122,7 @@ fun Home(navController: NavHostController) {
 
     if (useRail) {
         Scaffold(
+            containerColor = colorResource(R.color.black),
             topBar = {
                 AppTopBar(currentRoute)
             }
@@ -152,6 +153,7 @@ fun Home(navController: NavHostController) {
     } else {
         // Portrait : original NavigationBar at the bottom
         Scaffold(
+            containerColor = colorResource(R.color.black),
             topBar = {
                 AppTopBar(currentRoute)
             },

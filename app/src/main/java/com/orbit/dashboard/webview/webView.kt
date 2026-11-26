@@ -16,6 +16,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.colorResource
+import com.orbit.R
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.navigation.NavController
 import com.orbit.other.topAppBar
@@ -35,6 +37,7 @@ fun WebView(navController: NavController, link: String, title: String?) {
     }
 
     Scaffold(
+        containerColor = colorResource(R.color.black),
         topBar = {
             topAppBar(title ?: "","",true,{
                 handleBack(webView) {

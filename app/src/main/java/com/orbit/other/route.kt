@@ -12,6 +12,7 @@ import androidx.navigation.compose.rememberNavController
 import com.orbit.SplashScreen
 import com.orbit.dashboard.animations.GravityNebula
 import com.orbit.dashboard.Home
+import com.orbit.dashboard.apod.ApodDetails
 import com.orbit.dashboard.animations.SolarEclipse
 import com.orbit.dashboard.animations.SolarSystem
 import com.orbit.dashboard.webview.WebView
@@ -62,9 +63,9 @@ fun AppNavigation() {
         composable(Cons.LOGIN) {LoginScreen(navController)}
         composable(Cons.REGISTER) { RegisterScreen(navController) }
         composable(Cons.MAINSCREEN) {Home(navController)}
-        composable(Cons.SOLAR) { SolarSystem() }
-        composable(Cons.SOLAR2) { SolarEclipse() }
-        composable(Cons.SOLAR3) { GravityNebula() }
+        composable(Cons.SOLAR) { SolarSystem(navController) }
+        composable(Cons.SOLAR2) { SolarEclipse(navController) }
+        composable(Cons.SOLAR3) { GravityNebula(navController) }
         composable(
             route = Cons.WEBVIEW) { backStackEntry ->
 
@@ -72,6 +73,12 @@ fun AppNavigation() {
             val title = Uri.decode(backStackEntry.arguments?.getString("title"))
 
             WebView(navController, link, title)
+        }
+        composable(route = Cons.APOD_DETAILS) { backStackEntry ->
+            val imageUrl = Uri.decode(backStackEntry.arguments?.getString("imageUrl"))
+            val title = Uri.decode(backStackEntry.arguments?.getString("title"))
+
+            ApodDetails(navController, imageUrl, title)
         }
     }
 }

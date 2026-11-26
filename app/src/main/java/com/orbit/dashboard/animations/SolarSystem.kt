@@ -5,6 +5,7 @@ import androidx.compose.animation.core.*
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -18,6 +19,8 @@ import androidx.compose.ui.text.*
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.*
+import androidx.navigation.NavController
+import com.orbit.other.topAppBar
 import kotlin.math.*
 import kotlin.random.Random
 
@@ -136,7 +139,7 @@ private fun DrawScope.drawPlanetBody(p: PlanetState, pos: Offset, minDim: Float)
 // ── Main composable ───────────────────────────────────────────────────────────
 
 @Composable
-fun SolarSystem() {
+fun SolarSystem(navController: NavController) {
     var cw by remember { mutableFloatStateOf(0f) }
     var ch by remember { mutableFloatStateOf(0f) }
 
@@ -198,11 +201,19 @@ fun SolarSystem() {
         }
     }
 
-    Box(
-        Modifier
-            .fillMaxSize()
-            .background(Color(0xFF020209))
-    ) {
+    Scaffold(
+        containerColor = Color(0xFF020209),
+        topBar = {topAppBar("Solar System","Explore planets in orbit",true,{
+            navController.popBackStack()
+        })}
+    ) { innerpadding ->
+
+        Box(
+            Modifier
+                .fillMaxSize()
+                .padding(innerpadding)
+                .background(Color(0xFF020209))
+        ) {
 
 
             Canvas(
@@ -296,5 +307,6 @@ fun SolarSystem() {
                 }
             }
 
+        }
     }
 }

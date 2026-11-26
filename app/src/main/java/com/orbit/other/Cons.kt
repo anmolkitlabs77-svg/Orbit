@@ -29,6 +29,7 @@ class Cons {
         const val SOLAR2 = "solar2"
         const val SOLAR3 = "solar3"
         const val WEBVIEW = "webView/{link}/{title}"
+        const val APOD_DETAILS = "apodDetails/{imageUrl}/{title}"
 
         //Values
         const val APOD = "apod"

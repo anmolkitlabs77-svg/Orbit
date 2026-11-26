@@ -4,6 +4,7 @@ package com.orbit.dashboard.animations
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -15,6 +16,8 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.*
+import androidx.navigation.NavController
+import com.orbit.other.topAppBar
 import kotlin.math.*
 import kotlin.random.Random
 
@@ -161,7 +164,7 @@ private fun DrawScope.drawMoon(pos: Offset, r: Float) {
 // ── Main composable ───────────────────────────────────────────────────────────
 
 @Composable
-fun SolarEclipse() {
+fun SolarEclipse(navController: NavController) {
     var cw by remember { mutableFloatStateOf(0f) }
     var ch by remember { mutableFloatStateOf(0f) }
 
@@ -187,80 +190,99 @@ fun SolarEclipse() {
             }
         }
     }
+    Scaffold(
+        containerColor = Color(0xFF020209),
+        topBar = {topAppBar("Solar Eclipse","Watch the moon cross the sun",true,{
+            navController.popBackStack()
+        })}
 
-    Box(
-        Modifier
-            .fillMaxSize()
-            .background(Color(0xFF020209))
-    ) {
-        Canvas(
+    ) { innerpadding ->
+        Box(
             Modifier
                 .fillMaxSize()
-                .onSizeChanged { cw = it.width.toFloat(); ch = it.height.toFloat() }
+                .padding(innerpadding)
+                .background(Color(0xFF020209))
         ) {
-            frame.hashCode()
-            if (cw == 0f) return@Canvas
-
-            val minDim = minOf(cw, ch)
-            val earthR = minDim * 0.15f
-            val earthPos = Offset(cw / 2f + minDim * 0.10f, ch / 2f)
-            val sunR = minDim * 0.095f
-            val sunPos = Offset(earthPos.x - minDim * 0.62f, earthPos.y)
-
-            val moonOrbitR = earthR * 2.5f
-            val moonR = earthR * 0.27f
-            val angleDeg = computeMoonAngleDeg(clock.t)
-            val angleRad = degToRad(angleDeg)
-            val moonPos = Offset(
-                earthPos.x + moonOrbitR * cos(angleRad),
-                earthPos.y + moonOrbitR * sin(angleRad),
-            )
-            trail.addFirst(moonPos)
-            if (trail.size > 40) trail.removeLast()
-
-            val coverage = computeDarkness(clock.t)
-            val sunDist = hypot(earthPos.x - sunPos.x, earthPos.y - sunPos.y)
-            val sunDir  = Offset((earthPos.x - sunPos.x) / sunDist, (earthPos.y - sunPos.y) / sunDist)
-
-            // ── 1. Starfield ─────────────────────────────────────────────────
-            stars.forEach { drawCircle(Color.White.copy(alpha = it.a), it.r, Offset(it.x, it.y)) }
-
-            // ── 2. Sun ───────────────────────────────────────────────────────
-            drawSun(sunPos, sunR)
-
-            // ── 3. Light rays, interrupted near alignment ───────────────────
-            drawLightRays(sunPos, earthPos, moonPos, coverage)
-
-            // ── 4. Moon's orbit path + fading trail ──────────────────────────
-            drawCircle(Color.White.copy(alpha = 0.07f), moonOrbitR, earthPos, style = Stroke(0.8f))
-            trail.forEachIndexed { i, p ->
-                val frac = 1f - i.toFloat() / trail.size
-                drawCircle(Color(0xFFAAAAAA).copy(alpha = frac * 0.20f), moonR * frac * 0.6f, p)
-            }
-
-            // ── 5. Earth — lit hemisphere dims as the Moon aligns ────────────
-            drawEarth(earthPos, earthR, sunDir, coverage)
-
-            // ── 6. Umbra — shadow cone + darkened patch on Earth's face ─────
-            drawUmbra(earthPos, earthR, moonPos, sunDir, coverage)
-
-            // ── 7. Moon body ──────────────────────────────────────────────────
-            drawMoon(moonPos, moonR)
-        }
-
-        // ── HUD ──────────────────────────────────────────────────────────────
-        val coverageForHud by remember {
-            derivedStateOf {
+            Canvas(
+                Modifier
+                    .fillMaxSize()
+                    .onSizeChanged { cw = it.width.toFloat(); ch = it.height.toFloat() }
+            ) {
                 frame.hashCode()
-                computeDarkness(clock.t)
+                if (cw == 0f) return@Canvas
+
+                val minDim = minOf(cw, ch)
+                val earthR = minDim * 0.15f
+                val earthPos = Offset(cw / 2f + minDim * 0.10f, ch / 2f)
+                val sunR = minDim * 0.095f
+                val sunPos = Offset(earthPos.x - minDim * 0.62f, earthPos.y)
+
+                val moonOrbitR = earthR * 2.5f
+                val moonR = earthR * 0.27f
+                val angleDeg = computeMoonAngleDeg(clock.t)
+                val angleRad = degToRad(angleDeg)
+                val moonPos = Offset(
+                    earthPos.x + moonOrbitR * cos(angleRad),
+                    earthPos.y + moonOrbitR * sin(angleRad),
+                )
+                trail.addFirst(moonPos)
+                if (trail.size > 40) trail.removeLast()
+
+                val coverage = computeDarkness(clock.t)
+                val sunDist = hypot(earthPos.x - sunPos.x, earthPos.y - sunPos.y)
+                val sunDir =
+                    Offset((earthPos.x - sunPos.x) / sunDist, (earthPos.y - sunPos.y) / sunDist)
+
+                // ── 1. Starfield ─────────────────────────────────────────────────
+                stars.forEach {
+                    drawCircle(
+                        Color.White.copy(alpha = it.a),
+                        it.r,
+                        Offset(it.x, it.y)
+                    )
+                }
+
+                // ── 2. Sun ───────────────────────────────────────────────────────
+                drawSun(sunPos, sunR)
+
+                // ── 3. Light rays, interrupted near alignment ───────────────────
+                drawLightRays(sunPos, earthPos, moonPos, coverage)
+
+                // ── 4. Moon's orbit path + fading trail ──────────────────────────
+                drawCircle(
+                    Color.White.copy(alpha = 0.07f),
+                    moonOrbitR,
+                    earthPos,
+                    style = Stroke(0.8f)
+                )
+                trail.forEachIndexed { i, p ->
+                    val frac = 1f - i.toFloat() / trail.size
+                    drawCircle(Color(0xFFAAAAAA).copy(alpha = frac * 0.20f), moonR * frac * 0.6f, p)
+                }
+
+                // ── 5. Earth — lit hemisphere dims as the Moon aligns ────────────
+                drawEarth(earthPos, earthR, sunDir, coverage)
+
+                // ── 6. Umbra — shadow cone + darkened patch on Earth's face ─────
+                drawUmbra(earthPos, earthR, moonPos, sunDir, coverage)
+
+                // ── 7. Moon body ──────────────────────────────────────────────────
+                drawMoon(moonPos, moonR)
             }
-        }
-        val phaseLabel = when {
-            coverageForHud >= 0.999f -> "TOTALITY"
-            coverageForHud >= 0.4f   -> "PARTIAL ECLIPSE"
-            coverageForHud >= 0.03f  -> "PENUMBRA"
-            else                     -> "FULL DAYLIGHT"
-        }
+
+            // ── HUD ──────────────────────────────────────────────────────────────
+            val coverageForHud by remember {
+                derivedStateOf {
+                    frame.hashCode()
+                    computeDarkness(clock.t)
+                }
+            }
+            val phaseLabel = when {
+                coverageForHud >= 0.999f -> "TOTALITY"
+                coverageForHud >= 0.4f -> "PARTIAL ECLIPSE"
+                coverageForHud >= 0.03f -> "PENUMBRA"
+                else -> "FULL DAYLIGHT"
+            }
 
 //        Column(
 //            modifier             = Modifier
@@ -286,5 +308,6 @@ fun SolarEclipse() {
 //                letterSpacing = 1.sp,
 //            )
 //        }
+        }
     }
 }

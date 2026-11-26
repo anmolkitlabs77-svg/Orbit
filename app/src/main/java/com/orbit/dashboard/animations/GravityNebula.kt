@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -43,7 +44,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.navigation.NavController
 import com.orbit.R
+import com.orbit.other.topAppBar
 import kotlinx.coroutines.launch
 import kotlin.collections.plusAssign
 import kotlin.math.PI
@@ -54,7 +57,7 @@ import kotlin.math.sqrt
 import kotlin.random.Random
 
 @Composable
-fun GravityNebula() {
+fun GravityNebula(navController: NavController) {
     var canvasW by remember { mutableFloatStateOf(0f) }
     var canvasH by remember { mutableFloatStateOf(0f) }
 
@@ -103,75 +106,88 @@ fun GravityNebula() {
         }
     }
 
-    Box(
-        Modifier
-            .fillMaxSize()
-            .background(Color(0xFF06060F))
-    ) {
-        Canvas(
-            modifier = Modifier
+    Scaffold(
+        containerColor = Color(0xFF06060F),
+        topBar = {topAppBar("Gravity Nebula","A swirling field of stardust",true,{
+            navController.popBackStack()
+        })}
+    ) {paddingValues ->
+        Box(
+            Modifier
                 .fillMaxSize()
-                .onSizeChanged {
-                    canvasW = it.width.toFloat()
-                    canvasH = it.height.toFloat()
-                }
-                .pointerInput(Unit) {
-                    detectDragGestures(
-                        onDragStart = { pos ->
-                            dragging = true
-                            scope.launch {
-                                wellX.snapTo(pos.x)
-                                wellY.snapTo(pos.y)
-                            }
-                            // Shockwave: push all particles away from touch point
-                            particles.forEach { p ->
-                                val dx = p.x - pos.x
-                                val dy = p.y - pos.y
-                                val d  = sqrt(dx * dx + dy * dy).coerceAtLeast(1f)
-                                val impulse = (950f / d).coerceAtMost(20f)
-                                p.vx += dx / d * impulse
-                                p.vy += dy / d * impulse
-                            }
-                        },
-                        onDrag = { change, _ ->
-                            change.consume()
-                            scope.launch {
-                                wellX.snapTo(change.position.x)
-                                wellY.snapTo(change.position.y)
-                            }
-                        },
-                        onDragEnd = {
-                            dragging = false
-                            val cx = canvasW / 2f
-                            val cy = canvasH / 2f
-                            scope.launch {
-                                launch {
-                                    wellX.animateTo(
-                                        cx,
-                                        spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessLow)
-                                    )
-                                }
-                                launch {
-                                    wellY.animateTo(
-                                        cy,
-                                        spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessLow)
-                                    )
-                                }
-                            }
-                        }
-                    )
-                }
+                .padding(paddingValues)
+                .background(Color(0xFF06060F))
         ) {
-            frame.hashCode()   // read state so this draw block invalidates on every physics tick
+            Canvas(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .onSizeChanged {
+                        canvasW = it.width.toFloat()
+                        canvasH = it.height.toFloat()
+                    }
+                    .pointerInput(Unit) {
+                        detectDragGestures(
+                            onDragStart = { pos ->
+                                dragging = true
+                                scope.launch {
+                                    wellX.snapTo(pos.x)
+                                    wellY.snapTo(pos.y)
+                                }
+                                // Shockwave: push all particles away from touch point
+                                particles.forEach { p ->
+                                    val dx = p.x - pos.x
+                                    val dy = p.y - pos.y
+                                    val d = sqrt(dx * dx + dy * dy).coerceAtLeast(1f)
+                                    val impulse = (950f / d).coerceAtMost(20f)
+                                    p.vx += dx / d * impulse
+                                    p.vy += dy / d * impulse
+                                }
+                            },
+                            onDrag = { change, _ ->
+                                change.consume()
+                                scope.launch {
+                                    wellX.snapTo(change.position.x)
+                                    wellY.snapTo(change.position.y)
+                                }
+                            },
+                            onDragEnd = {
+                                dragging = false
+                                val cx = canvasW / 2f
+                                val cy = canvasH / 2f
+                                scope.launch {
+                                    launch {
+                                        wellX.animateTo(
+                                            cx,
+                                            spring(
+                                                Spring.DampingRatioMediumBouncy,
+                                                Spring.StiffnessLow
+                                            )
+                                        )
+                                    }
+                                    launch {
+                                        wellY.animateTo(
+                                            cy,
+                                            spring(
+                                                Spring.DampingRatioMediumBouncy,
+                                                Spring.StiffnessLow
+                                            )
+                                        )
+                                    }
+                                }
+                            }
+                        )
+                    }
+            ) {
+                frame.hashCode()   // read state so this draw block invalidates on every physics tick
 
-            drawStarfield(stars)
-            drawFilaments(particles, size.minDimension)
-            drawTrails(particles)
-            drawParticles(particles)
-            drawOrb(wellX.value, wellY.value, pulse, dragging, size.minDimension)
-        }
+                drawStarfield(stars)
+                drawFilaments(particles, size.minDimension)
+                drawTrails(particles)
+                drawParticles(particles)
+                drawOrb(wellX.value, wellY.value, pulse, dragging, size.minDimension)
+            }
 
-        // ── HUD ──────────────────────────────────────────────────────────────
+            // ── HUD ──────────────────────────────────────────────────────────────
 //        Column(
 //            modifier = Modifier
 //                .fillMaxWidth()
@@ -197,15 +213,16 @@ fun GravityNebula() {
 //            )
 //        }
 
-        Text(
-            text          = "Tap to detonate  ·  Drag to distort  ·  Release to restore",
-            modifier      = Modifier
-                .align(Alignment.BottomCenter)
-                .padding(bottom = 52.dp, start = 24.dp, end = 24.dp),
-            color         = colorResource(R.color.dim),
-            fontSize      = 11.sp,
-            textAlign     = TextAlign.Center
-        )
+            Text(
+                text = "Tap to detonate  ·  Drag to distort  ·  Release to restore",
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(bottom = 52.dp, start = 24.dp, end = 24.dp),
+                color = colorResource(R.color.dim),
+                fontSize = 11.sp,
+                textAlign = TextAlign.Center
+            )
+        }
     }
 }
 // ── Colour ────────────────────────────────────────────────────────────────────
