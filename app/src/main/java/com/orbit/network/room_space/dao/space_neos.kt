@@ -12,7 +12,11 @@ interface NeosDao {
     @Upsert
     fun insert(noes : NeosEntity)
 
-    @Query("SELECT * FROM neos ORDER BY date DESC")
+    @Query("SELECT * FROM neos ORDER BY date ASC, approachDate ASC")
     fun getAllNeos(): Flow<List<NeosEntity>>
+
+    /** Drops approaches that are already in the past so the table doesn't grow forever. */
+    @Query("DELETE FROM neos WHERE date < :date")
+    fun deleteBefore(date: String)
 
 }

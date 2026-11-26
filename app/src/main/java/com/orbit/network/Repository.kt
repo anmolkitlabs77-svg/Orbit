@@ -109,35 +109,33 @@ class Repository @Inject constructor(val spaceDao: ApodDao,
         }
         if (response.isSuccessful && response.body() != null) {
 
+            neosDao.deleteBefore(today)
+
             response.body()?.near_earth_objects?.forEach { (date, list) ->
-                val dateTime = date
-
                 list.forEach { neo ->
+                    val approach = neo.close_approach_data.firstOrNull() ?: return@forEach
 
-                    val Status = when {
+                    val status = when {
                         neo.is_potentially_hazardous_asteroid -> "Hazardous"
                         neo.is_sentry_object -> "Sentry"
                         else -> ""
                     }
+                    val size = neo.estimated_diameter.kilometers
                     neosDao.insert(
                         NeosEntity(
-                            date = dateTime,
+                            id = neo.id,
+                            date = date,
                             title = neo.name,
-                            status = Status,
-                            distance = neo.close_approach_data.get(0).miss_distance.kilometers.formatKilometers(),
-                            velocity = neo.close_approach_data.get(0).relative_velocity.kilometers_per_hour.toFormattedVelocity(),
-                            diameter = "${
-                                neo.estimated_diameter.kilometers.estimated_diameter_max.toString()
-                                    .formatMeters()
-                            } - ${
-                                neo.estimated_diameter.kilometers.estimated_diameter_min.toString()
-                                    .formatMeters()
-                            } ",
-                            approachDate = neo.close_approach_data.get(0).close_approach_date_full
+                            status = status,
+                            isHazardous = neo.is_potentially_hazardous_asteroid,
+                            isSentry = neo.is_sentry_object,
+                            distance = approach.miss_distance.kilometers.formatKilometers(),
+                            velocity = approach.relative_velocity.kilometers_per_hour.toFormattedVelocity(),
+                            diameter = "${size.estimated_diameter_min.toString().formatMeters()} - " +
+                                    size.estimated_diameter_max.toString().formatMeters(),
+                            approachDate = approach.close_approach_date_full
                         )
                     )
-
-                    println("${neo.name} on $date")
                 }
             }
         }

@@ -22,6 +22,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -37,6 +38,7 @@ import com.orbit.R
 import com.orbit.dashboard.neos.viewModel.neosVM
 import com.orbit.other.BlurEffect
 import com.orbit.other.ErrorCompose
+import java.time.LocalDate
 
 
 @Preview
@@ -46,6 +48,11 @@ fun Neos(navController: NavHostController) {
     val viewModel : neosVM = hiltViewModel()
     val neosData by viewModel.neos.collectAsState(initial = emptyList())
     val shape = RoundedCornerShape(18.dp)
+
+    val today = remember { LocalDate.now().toString() }
+    val todayNeos = neosData.filter { it.date == today }
+    val weekHazardous = neosData.count { it.isHazardous }
+    val sentryCount = neosData.count { it.isSentry }
 
 
     Box(
@@ -83,7 +90,7 @@ fun Neos(navController: NavHostController) {
 
                             Text(
                                 modifier = Modifier.padding(vertical = 4.dp),
-                                text = "8",
+                                text = todayNeos.size.toString(),
                                 fontSize = 18.sp,
                                 color = Color.White
                             )
@@ -98,7 +105,7 @@ fun Neos(navController: NavHostController) {
                                         .background(Color.Red)
                                 )
                                 Text(
-                                    " 1 hazardous",
+                                    " $weekHazardous hazardous",
                                     maxLines = 1,
                                     fontSize = 14.sp,
                                     color = colorResource(R.color.text2_blue)
@@ -131,7 +138,7 @@ fun Neos(navController: NavHostController) {
 
                             Text(
                                 modifier = Modifier.padding(vertical = 4.dp),
-                                text = "2",
+                                text = sentryCount.toString(),
                                 fontSize = 18.sp,
                                 color = Color.White
                             )
@@ -174,7 +181,7 @@ fun Neos(navController: NavHostController) {
 //                items(neosData.size){it->
                 items(
                     items = neosData,
-                    key = { it.date }
+                    key = { it.id }
                 ) { it ->
                 Row(
                     modifier = Modifier
@@ -208,7 +215,10 @@ fun Neos(navController: NavHostController) {
                                 fontSize = 16.sp,
                                 fontWeight = FontWeight.Medium
                             )
-                            Badge(it.status)
+                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                if (it.isHazardous) Badge("Hazardous")
+                                if (it.isSentry) Badge("Sentry")
+                            }
                         }
 
                         Spacer(modifier = Modifier.height(16.dp))
