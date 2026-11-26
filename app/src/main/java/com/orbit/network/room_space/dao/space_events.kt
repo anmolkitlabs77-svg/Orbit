@@ -12,7 +12,11 @@ interface EventDao {
     @Upsert
     fun insert(event: EventEntity)
 
-    @Query("SELECT * FROM events ")
+    @Query("SELECT * FROM events ORDER BY date DESC")
     fun getAllEvents(): Flow<List<EventEntity>>
+
+    /** Removes events that are no longer open (not in the latest response). */
+    @Query("DELETE FROM events WHERE id NOT IN (:ids)")
+    fun deleteNotIn(ids: List<String>)
 
 }

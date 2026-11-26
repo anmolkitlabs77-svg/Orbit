@@ -150,16 +150,38 @@ class Repository @Inject constructor(val spaceDao: ApodDao,
             return
         }
 
-        if (response.isSuccessful && response.body() != null) {
-            response.body()?.events?.forEach {
+        val events = response.body()?.events ?: return
 
-                eventDao.insert(
-                    EventEntity(
-                        id = it.id
-                    )
+        eventDao.deleteNotIn(events.map { it.id })
+
+        events.forEach { event ->
+            // The last geometry is the most recent position/observation.
+            val latest = event.geometries?.lastOrNull()
+            val coords = latest?.coordinates
+            val category = event.categories?.firstOrNull()
+
+            eventDao.insert(
+                EventEntity(
+                    id = event.id,
+                    title = event.title.orEmpty(),
+                    description = event.description.orEmpty(),
+                    category = eventCategory(category?.id),
+                    categoryTitle = category?.title.orEmpty(),
+                    date = latest?.date.orEmpty(),
+                    latitude = coords?.getOrNull(1),
+                    longitude = coords?.getOrNull(0),
+                    link = event.link.orEmpty()
                 )
-            }
+            )
         }
+    }
+
+    /** EONET category ids: 10 = Severe Storms, 8 = Wildfires, 15 = Sea and Lake Ice. */
+    private fun eventCategory(id: Long?): String = when (id) {
+        10L -> EventEntity.STORM
+        8L -> EventEntity.WILDFIRE
+        15L -> EventEntity.ICE
+        else -> EventEntity.OTHER
     }
 
     fun getEvents() = eventDao.getAllEvents()
