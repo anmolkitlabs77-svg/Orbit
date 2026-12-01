@@ -69,6 +69,7 @@ import com.orbit.other.Cons
 import com.orbit.other.CustomDialog
 import com.orbit.other.GradientButton
 import com.orbit.other.GradientColor
+import com.orbit.other.Rain
 import com.orbit.other.StarsBackground
 import com.orbit.other.fieldText
 
@@ -139,7 +140,9 @@ fun Profile(navController: NavHostController) {
         modifier = Modifier.fillMaxSize()
             .background(color = Color.Black)
     ){
-        StarsBackground()
+//        StarsBackground()
+        Rain()
+
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier.padding(10.dp)
@@ -278,6 +281,7 @@ fun Profile(navController: NavHostController) {
                         color = colorResource(R.color.app_blue),
                         shape = RoundedCornerShape(14.dp)
                     )
+                    .background(color = colorResource(R.color.black))
 
             ) {
                 Column() {
@@ -538,6 +542,7 @@ fun navTile(title: String, subTitle: String, onClick :()->Unit){
             .border(1.dp,
                 color = colorResource(R.color.app_blue),
                 shape = RoundedCornerShape(14.dp))
+            .background(color = colorResource(R.color.black))
             .padding(10.dp)
     ){
         Row(
