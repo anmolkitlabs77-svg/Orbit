@@ -9,6 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.bruno.aybar.composechallenges.flappy.FlappyBirdScreen
 import com.orbit.SplashScreen
 import com.orbit.dashboard.animations.GravityNebula
 import com.orbit.dashboard.Home
@@ -66,6 +67,7 @@ fun AppNavigation() {
         composable(Cons.SOLAR) { SolarSystem(navController) }
         composable(Cons.SOLAR2) { SolarEclipse(navController) }
         composable(Cons.SOLAR3) { GravityNebula(navController) }
+        composable(Cons.GAME){ FlappyBirdScreen(navController) }
         composable(
             route = Cons.WEBVIEW) { backStackEntry ->
 

@@ -140,8 +140,7 @@ fun Profile(navController: NavHostController) {
         modifier = Modifier.fillMaxSize()
             .background(color = Color.Black)
     ){
-//        StarsBackground()
-        Rain()
+        StarsBackground()
 
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -261,6 +260,8 @@ fun Profile(navController: NavHostController) {
             navTile("SOLAR ECLIPSE","Watch the moon cross the sun",{navController.navigate(Cons.SOLAR2)})
             Spacer(modifier = Modifier.height(10.dp))
             navTile("GRAVITY NEBULA","A swirling field of stardust",{navController.navigate(Cons.SOLAR3)})
+            Spacer(modifier = Modifier.height(10.dp))
+            navTile("ROCKET RIFT","Play to refresh your mind",{navController.navigate(Cons.GAME)})
 
 
                     Row(

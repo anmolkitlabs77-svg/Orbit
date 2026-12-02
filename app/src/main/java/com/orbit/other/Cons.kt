@@ -37,6 +37,7 @@ class Cons {
         const val EVENTS = "events"
         const val WEATHER = "weather"
         const val PROFILE = "profile"
+        const val GAME = "game"
 
         const val IS_ONBOARDING_COMPLETE = "is_onboarding_complete"
         const val IS_USER_LOGGEDIN = "is_logged_in"
