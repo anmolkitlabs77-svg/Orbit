@@ -9,7 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import com.bruno.aybar.composechallenges.flappy.FlappyBirdScreen
+import com.orbit.dashboard.game.ui.FlappyBirdScreen
 import com.orbit.SplashScreen
 import com.orbit.dashboard.animations.GravityNebula
 import com.orbit.dashboard.Home

@@ -1,5 +1,9 @@
-package com.bruno.aybar.composechallenges.flappy
+package com.orbit.dashboard.game.other
 
+import com.orbit.dashboard.game.Model.Bird
+import com.orbit.dashboard.game.Model.FlappyGameUi
+import com.orbit.dashboard.game.Model.Obstacle
+import com.orbit.dashboard.game.Model.ObstaclePosition
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
@@ -163,7 +167,7 @@ class FlappyBirdGame(
                     heightDp = it.height,
                     topMargin = it.centerY - it.height / 2f,
                     leftMargin = it.centerX - it.width / 2f,
-                    orientation = if(it.centerY > boundsHeight / 2) ObstaclePosition.Down else ObstaclePosition.Up
+                    orientation = if (it.centerY > boundsHeight / 2) ObstaclePosition.Down else ObstaclePosition.Up
                 )
             },
         score = currentScore

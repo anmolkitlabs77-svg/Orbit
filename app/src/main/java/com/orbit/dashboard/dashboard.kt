@@ -37,13 +37,11 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.window.core.layout.WindowWidthSizeClass
-import com.bruno.aybar.composechallenges.flappy.FlappyBirdScreen
 import com.orbit.aiNotifications.AiNotificationWorker
 import com.orbit.dashboard.apod.Apod
 import com.orbit.dashboard.events.Events
 import com.orbit.dashboard.neos.Neos
 import com.orbit.dashboard.profile.Profile
-import com.orbit.dashboard.weather.Weather
 import com.orbit.other.CommonText
 import com.orbit.other.Cons
 import com.orbit.other.helper

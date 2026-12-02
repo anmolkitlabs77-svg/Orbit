@@ -1,9 +1,12 @@
-package com.bruno.aybar.composechallenges.flappy
+package com.orbit.dashboard.game.viewModel
 
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.orbit.dashboard.game.Model.FlappyGameUi
+import com.orbit.dashboard.game.Model.Scoreboard
+import com.orbit.dashboard.game.other.FlappyBirdGame
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -14,7 +17,7 @@ class FlappyBirdViewModel: ViewModel() {
     private var _state = MutableLiveData<FlappyGameUi>(FlappyGameUi.NotStarted)
     val state: LiveData<FlappyGameUi> = _state
 
-    private var _scoreBoard = MutableLiveData(Scoreboard(0,0))
+    private var _scoreBoard = MutableLiveData(Scoreboard(0, 0))
     val scoreBoard: LiveData<Scoreboard> = _scoreBoard
 
     private var hasStarted = false

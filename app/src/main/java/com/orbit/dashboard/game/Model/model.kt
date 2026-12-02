@@ -1,4 +1,4 @@
-package com.bruno.aybar.composechallenges.flappy
+package com.orbit.dashboard.game.Model
 
 sealed class FlappyGameUi {
 

@@ -1,4 +1,4 @@
-package com.bruno.aybar.composechallenges.flappy
+package com.orbit.dashboard.game.ui
 
 import androidx.compose.foundation.*
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -20,9 +20,15 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.navigation.NavController
+import com.orbit.dashboard.game.viewModel.FlappyBirdViewModel
+import com.orbit.dashboard.game.Model.FlappyGameUi
+import com.orbit.dashboard.game.Model.Obstacle
+import com.orbit.dashboard.game.Model.ObstaclePosition
+import com.orbit.dashboard.game.Model.Scoreboard
 import com.orbit.other.Rain
 import com.orbit.other.StarsBackground
 import com.orbit.other.myColors
+import kotlin.collections.forEach
 
 private const val NOSE_ASPECT = 52f / 63f
 
